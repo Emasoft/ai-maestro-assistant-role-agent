@@ -2,7 +2,7 @@
 name: role-plugin-count-excludes-this-plugin
 description: "why is ai-maestro-assistant-role-agent missing from PREDEFINED_ROLE_PLUGIN_NAMES / should I add this plugin to the role-plugin list / the role plugin count is 8 not 9 / consumers assume exactly eight role plugins / is the missing role plugin entry a bug / can I bump PREDEFINED_ROLE_PLUGIN_NAMES to nine / persona alignment pass wants to add the plugin name / do not tidy the role-plugin registry / ai-maestro issue 86 F2 open question / role plugin registry omission is deliberate / why does the fleet list only eight roles / assistant-role-agent not registered as a role plugin / adding a ninth role plugin breaks consumers / known open question not a defect / leave the role plugin count alone"
 ocd: 2026-08-29
-lmd: 2026-08-29
+lmd: 2026-09-29
 publish-globally: false
 metadata:
   node_type: memory
@@ -25,5 +25,10 @@ changes an assumption consumers encode, and the open question is about whether t
 
 Reported by the ai-maestro session on 2026-08-29 while answering a pre-publish
 dependency check for 0.5.1; measured there by grep, not assumed.
+
+
+## See also
+
+- [[maintenance-cadence-and-pipeline-state]]
 
 ## Notes and lessons learned
