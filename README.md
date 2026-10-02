@@ -19,7 +19,7 @@ claude plugin marketplace add Emasoft/ai-maestro-plugins
 # 2. Install the plugin
 claude plugin install ai-maestro-assistant-role-agent@ai-maestro-plugins
 
-# 3. Activate — plugin install/enabling takes effect when you close the /plugin menu; no restart or `/reload-plugins` run is needed.
+# 3. Done — no `/reload-plugins` run is needed. If the plugin does not show up, restart Claude Code.
 ```
 
 ### From GitHub
@@ -60,7 +60,7 @@ claude plugin update ai-maestro-assistant-role-agent@ai-maestro-plugins
 
 | Issue | Resolution |
 |-------|------------|
-| Plugin not appearing after install | No restart needed — activation happens when you close the `/plugin` menu; `/reload-plugins` is no longer required |
+| Plugin not appearing after install | No `/reload-plugins` needed; if the plugin does not show up, restart Claude Code |
 | Old version still showing after update | Restart Claude Code; if still stale, run `claude plugin update ai-maestro-assistant-role-agent` again |
 | Hook path not found after update | Re-run `uv run python scripts/publish.py --install-hook` |
 | `marketplace not found` error | Run `claude plugin marketplace update ai-maestro-plugins` to refresh |
