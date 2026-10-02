@@ -53,6 +53,12 @@ tests_dev/
 *~
 .*.sw?
 *.bak
+# Private-file classes (janitor gitignore-coverage finding): a plugin ships its whole tracked tree, so a leaked key/env/log would reach every installer.
+.env.*
+id_rsa*
+*.pem
+*.key
+*.log
 .idea/
 .vscode/
 
