@@ -1,10 +1,10 @@
 ---
 trdd-id: 2JTTHDDC
 title: CC changelog 30d alignment pass 2.1.257-2.1.287 decisions
-column: backburner
-status: tasked
+column: complete
+status: archived
 created: 2026-10-03T00:32:29+0200
-updated: 2026-10-03T00:43:18+0200
+updated: 2026-10-03T00:45:48+0200
 current-owner: user
 created-by: user
 task-type: docs
@@ -24,6 +24,7 @@ approval-datetime: 2026-10-03T00:32:29+0200
 ## Approval log
 
 - 2026-10-03T00:32:29+0200 — MANDATE issued by user (min-approval-requirement: none). Pre-approved: issuer authority >= required approver. No approval request was sent.
+- 2026-10-03T00:45:48+0200 — COMPLETE by user. all acceptance items verified: scan report committed, README fixes landed incl review MAJORs, decisions recorded.
 
 ## Decisions
 
