@@ -19,7 +19,7 @@ claude plugin marketplace add Emasoft/ai-maestro-plugins
 # 2. Install the plugin
 claude plugin install ai-maestro-assistant-role-agent@ai-maestro-plugins
 
-# 3. Restart Claude Code to activate — plugin install/enabling takes effect when you close the /plugin menu; a /reload-plugins run is no longer needed.
+# 3. Activate — plugin install/enabling takes effect when you close the /plugin menu; no restart or `/reload-plugins` run is needed.
 ```
 
 ### From GitHub
@@ -60,13 +60,13 @@ claude plugin update ai-maestro-assistant-role-agent@ai-maestro-plugins
 
 | Issue | Resolution |
 |-------|------------|
-| Plugin not appearing after install | Restart Claude Code — plugin install/enabling takes effect when you close the /plugin menu; /reload-plugins is no longer needed |
+| Plugin not appearing after install | No restart needed — activation happens when you close the `/plugin` menu; `/reload-plugins` is no longer required |
 | Old version still showing after update | Restart Claude Code; if still stale, run `claude plugin update ai-maestro-assistant-role-agent` again |
 | Hook path not found after update | Re-run `uv run python scripts/publish.py --install-hook` |
 | `marketplace not found` error | Run `claude plugin marketplace update ai-maestro-plugins` to refresh |
 | Permission denied on script | Ensure scripts are executable: `chmod +x scripts/*.py` |
 | Import errors after install | Re-run `uv pip install -e .` to refresh the venv |
-| Session won't pick up new hooks | A full restart (not /reload-plugins) is required only when your setup uses project-scoped settings.json hooks — /reload-plugins does not re-read those |
+| Session won't pick up new hooks | If new hooks don't load: a full restart re-reads project-scoped settings.json hooks — `/reload-plugins` does not |
 
 ## Usage
 
