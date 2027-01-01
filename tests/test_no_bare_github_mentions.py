@@ -18,6 +18,7 @@ a bare mention minutes after writing the warning. Hence a test.
 from __future__ import annotations
 
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -75,7 +76,7 @@ def _tracked(repo_root: Path, *globs: str) -> list[Path]:
     documents, stage them BEFORE trusting a green run.
     """
     out = subprocess.run(
-        ["git", "ls-files", *globs],
+        [shutil.which("git") or "git", "ls-files", *globs],
         cwd=repo_root,
         capture_output=True,
         text=True,

@@ -36,7 +36,12 @@ ENABLE_LINTERS:
 FILTER_REGEX_EXCLUDE: '(tests_dev/|docs_dev/|scripts_dev/|samples_dev/|examples_dev/|builds_dev/|downloads_dev/|libs_dev/|llm_externalizer_output/|\.claude/|\.tldr/|tests?/fixtures/|spec/fixtures/|__fixtures__/|testdata/|fixtures/)'
 
 # Python settings
-PYTHON_RUFF_ARGUMENTS: "--select=E,F,W,I --ignore=E501"
+# Canonical CPV v5.32.1 keys: CI reads the same .ruff.toml / .bandit.yml as the local gate.
+# The ruff rule selection lives in .ruff.toml (same E,F,W,I minus E501 as before).
+PYTHON_RUFF_CONFIG_FILE: .ruff.toml
+PYTHON_RUFF_RULES_PATH: .
+PYTHON_BANDIT_CONFIG_FILE: .bandit.yml
+PYTHON_BANDIT_RULES_PATH: .
 PYTHON_MYPY_ARGUMENTS: "--ignore-missing-imports"
 
 # Copy-paste detection — allow up to 5% duplication (0% is too strict for plugins)

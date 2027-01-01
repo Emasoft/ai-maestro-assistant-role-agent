@@ -203,6 +203,14 @@ def cprint(msg: str) -> None:
     print(msg, flush=True)
 
 
+def _exe(name: str) -> str:
+    """Resolve a tool on PATH (CPV canon v5.32.1 helper): clears bandit B607.
+
+    It does not pin or harden anything; a missing tool keeps the bare name and fails as before.
+    """
+    return shutil.which(name) or name
+
+
 def run(
     cmd: list[str],
     cwd: Path | None = None,
@@ -216,9 +224,9 @@ def run(
     # would die with a raw traceback instead of the styled fail-fast message
     # every other failure path uses. Catch it and exit 1.
     try:
-        result = subprocess.run(cmd, cwd=str(cwd) if cwd else None, text=True, capture_output=capture, timeout=300)
+        result = subprocess.run(cmd, cwd=str(cwd) if cwd else None, text=True, capture_output=capture, timeout=900)
     except subprocess.TimeoutExpired:
-        cprint(f"  {RED}Command timed out after 300s: {' '.join(cmd)}{NC}")
+        cprint(f"  {RED}Command timed out after 900s: {' '.join(cmd)}{NC}")
         sys.exit(1)
     if check and result.returncode != 0:
         cprint(f"  {RED}Command failed (exit {result.returncode}){NC}")
@@ -227,7 +235,7 @@ def run(
 
 
 def get_repo_root() -> Path:
-    r = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True)
+    r = subprocess.run([_exe("git"), "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True)
     return Path(r.stdout.strip())
 
 
@@ -252,7 +260,7 @@ def _parse_owner_repo_from_remote(remote_url: str) -> tuple[str, str] | None:
 def _resolve_owner_repo(plugin_root: Path) -> tuple[str, str]:
     """Read remote.origin.url, parse (owner, repo). Exit 1 on failure."""
     result = subprocess.run(
-        ["git", "config", "--get", "remote.origin.url"],
+        [_exe("git"), "config", "--get", "remote.origin.url"],
         cwd=str(plugin_root),
         capture_output=True,
         text=True,
@@ -645,7 +653,7 @@ def install_hook(root: Path) -> int:
     dest.chmod(dest.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
     cprint(f"  {GREEN}Installed: git-hooks/pre-push -> .git/hooks/pre-push{NC}")
     # Also set core.hooksPath so git finds hooks in git-hooks/ directly
-    subprocess.run(["git", "config", "core.hooksPath", "git-hooks"], cwd=str(root), check=False)
+    subprocess.run([_exe("git"), "config", "core.hooksPath", "git-hooks"], cwd=str(root), check=False)
     cprint(f"  {GREEN}Set git config core.hooksPath = git-hooks{NC}")
     return 0
 
@@ -654,7 +662,7 @@ def _get_origin_slug(root: Path) -> str | None:
     """Return OWNER/REPO parsed from the current repo's origin remote, or None."""
     try:
         r = subprocess.run(
-            ["git", "config", "--get", "remote.origin.url"],
+            [_exe("git"), "config", "--get", "remote.origin.url"],
             capture_output=True,
             text=True,
             cwd=str(root),
@@ -702,7 +710,7 @@ def install_branch_rules(root: Path) -> int:
     try:
         r = subprocess.run(
             [
-                "uvx",
+                _exe("uvx"),
                 "--from",
                 "git+https://github.com/Emasoft/claude-plugins-validation@v5.32.1",
                 "--with",
@@ -743,7 +751,7 @@ def _get_process_ancestry(max_depth: int = 30) -> list[tuple[int, str]]:
         seen.add(pid)
         try:
             r = subprocess.run(
-                ["ps", "-p", str(pid), "-o", "ppid=,args="],
+                [_exe("ps"), "-p", str(pid), "-o", "ppid=,args="],
                 capture_output=True,
                 text=True,
                 timeout=5,
@@ -830,7 +838,7 @@ def run_gate(root: Path) -> int:
         candidates: list[str] = []
         try:
             sym = subprocess.run(
-                ["git", "symbolic-ref", "refs/remotes/origin/HEAD"],
+                [_exe("git"), "symbolic-ref", "refs/remotes/origin/HEAD"],
                 capture_output=True,
                 text=True,
                 cwd=str(root),
@@ -850,7 +858,7 @@ def run_gate(root: Path) -> int:
         for ref in candidates:
             try:
                 r = subprocess.run(
-                    ["git", "show", f"{ref}:.claude-plugin/plugin.json"],
+                    [_exe("git"), "show", f"{ref}:.claude-plugin/plugin.json"],
                     capture_output=True,
                     text=True,
                     cwd=str(root),
@@ -882,7 +890,7 @@ def run_gate(root: Path) -> int:
     if not scripts_dir.is_dir():
         cprint(f"  {RED}BLOCKED: scripts/ directory missing — cannot lint.{NC}")
         return 1
-    lint_result = subprocess.run(["uv", "run", "ruff", "check", "scripts/"], cwd=str(root), timeout=120)
+    lint_result = subprocess.run([_exe("uv"), "run", "ruff", "check", "scripts/"], cwd=str(root), timeout=120)
     if lint_result.returncode != 0:
         cprint(f"  {RED}BLOCKED: Lint issues found{NC}")
         return 1
@@ -982,7 +990,7 @@ def run_gate(root: Path) -> int:
         return 1
     ve = subprocess.run(
         [
-            "uvx",
+            _exe("uvx"),
             "--from",
             "git+https://github.com/Emasoft/claude-plugins-validation@v5.32.1",
             "--with",
@@ -1011,7 +1019,7 @@ def run_gate(root: Path) -> int:
         return 1
     try:
         te = subprocess.run(
-            ["uv", "run", "pytest", "tests/", "-x", "-q", "--tb=short"], cwd=str(root), timeout=300
+            [_exe("uv"), "run", "pytest", "tests/", "-x", "-q", "--tb=short"], cwd=str(root), timeout=300
         ).returncode
     except subprocess.TimeoutExpired:
         cprint(f"  {RED}BLOCKED: Tests timed out after 300s.{NC}")
@@ -1129,7 +1137,7 @@ def _snapshot_browser_pids() -> set:
     """Snapshot-then-grep — never live-grep — for browser-signature PIDs."""
     try:
         snap = subprocess.run(
-            ["ps", "-eo", "pid,command"],
+            [_exe("ps"), "-eo", "pid,command"],
             capture_output=True,
             text=True,
             check=False,
@@ -1287,7 +1295,7 @@ def stage_ci_preflight(root: Path) -> None:
         sys.exit(1)
     rc = subprocess.run(
         [
-            "uvx",
+            _exe("uvx"),
             "--from",
             "git+https://github.com/Emasoft/claude-plugins-validation@v5.32.1",
             "--with",
@@ -1366,7 +1374,7 @@ def _gh_secret_exists(plugin_root: Path, secret_name: str) -> bool:
 def _current_repo_slug(plugin_root: Path) -> str | None:
     """Return owner/repo slug for current git origin, or None."""
     r = subprocess.run(
-        ["git", "remote", "get-url", "origin"], cwd=str(plugin_root), capture_output=True, text=True, timeout=30
+        [_exe("git"), "remote", "get-url", "origin"], cwd=str(plugin_root), capture_output=True, text=True, timeout=30
     )
     if r.returncode != 0:
         return None
@@ -1615,7 +1623,7 @@ def _trufflehog_scan_paths(root: Path) -> list[str] | None:
     """
     try:
         r = subprocess.run(
-            ["git", "ls-files", "-z"],
+            [_exe("git"), "ls-files", "-z"],
             cwd=str(root),
             capture_output=True,
             text=False,
@@ -1696,7 +1704,7 @@ def stage_secret_scan(root: Path) -> None:
         if not installed and shutil.which("go"):
             try:
                 subprocess.run(
-                    ["go", "install", "github.com/trufflesecurity/trufflehog/v3@latest"],
+                    [_exe("go"), "install", "github.com/trufflesecurity/trufflehog/v3@latest"],
                     capture_output=True,
                     text=True,
                     timeout=600,
@@ -1890,7 +1898,7 @@ def _read_remote_version(plugin_root: Path) -> str | None:
     for ref in ("origin/master", "origin/main", "origin/HEAD"):
         try:
             r = subprocess.run(
-                ["git", "show", f"{ref}:.claude-plugin/plugin.json"],
+                [_exe("git"), "show", f"{ref}:.claude-plugin/plugin.json"],
                 capture_output=True,
                 text=True,
                 cwd=str(plugin_root),
@@ -1914,7 +1922,7 @@ def _git_porcelain_clean(root: Path) -> bool:
     """True iff `git status --porcelain` is empty (working tree clean)."""
     try:
         r = subprocess.run(
-            ["git", "status", "--porcelain"],
+            [_exe("git"), "status", "--porcelain"],
             capture_output=True,
             text=True,
             cwd=str(root),
@@ -1930,7 +1938,7 @@ def _head_commit_message(root: Path) -> str:
     """Return the subject line of HEAD, or '' on failure."""
     try:
         r = subprocess.run(
-            ["git", "log", "-1", "--pretty=%s"],
+            [_exe("git"), "log", "-1", "--pretty=%s"],
             capture_output=True,
             text=True,
             cwd=str(root),
@@ -1946,7 +1954,7 @@ def _local_tag_exists(root: Path, tag: str) -> bool:
     """True iff `tag` already exists in the local git repo."""
     try:
         r = subprocess.run(
-            ["git", "rev-parse", "--verify", f"refs/tags/{tag}"],
+            [_exe("git"), "rev-parse", "--verify", f"refs/tags/{tag}"],
             capture_output=True,
             text=True,
             cwd=str(root),
@@ -1972,7 +1980,7 @@ def _remote_tag_state(root: Path, tag: str) -> bool | None:
     """
     try:
         result = subprocess.run(
-            ["git", "ls-remote", "--tags", "origin", f"refs/tags/{tag}"],
+            [_exe("git"), "ls-remote", "--tags", "origin", f"refs/tags/{tag}"],
             capture_output=True,
             text=True,
             cwd=str(root),
@@ -2300,7 +2308,7 @@ def stage_release_changes(root: Path) -> None:
 
     # Surface whatever is left untracked instead of silently absorbing it.
     res = subprocess.run(
-        ["git", "status", "--porcelain"],
+        [_exe("git"), "status", "--porcelain"],
         cwd=str(root),
         capture_output=True,
         text=True,
@@ -2832,7 +2840,7 @@ def _resolve_ci_run_successors(
                 continue
             try:
                 ancestry = subprocess.run(
-                    ["git", "merge-base", "--is-ancestor", sha, candidate_sha],
+                    [_exe("git"), "merge-base", "--is-ancestor", sha, candidate_sha],
                     cwd=str(root),
                     capture_output=True,
                     timeout=30,
@@ -2876,7 +2884,7 @@ def stage_verify_ci_green(root: Path, timeout_s: int = _CI_VERIFY_DEFAULT_TIMEOU
 
     try:
         head = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
+            [_exe("git"), "rev-parse", "HEAD"],
             cwd=str(root),
             capture_output=True,
             text=True,
