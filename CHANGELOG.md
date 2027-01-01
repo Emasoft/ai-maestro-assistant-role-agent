@@ -4,6 +4,35 @@ _Released by the ASSISTANT role-plugin (via the shared owner gh auth)._
 
 All notable changes to this project will be documented in this file.
 
+## [0.6.1] — 2027-01-01
+
+### Documentation
+
+- Close TRDD-QU8CIEB2 as published (QU8CIEB2) (22e19c8)
+- Update README activation advice for 2.1.268 (8f1e72e)
+- Address review MAJORs on README + record alignment-pass decisions (TRDD-2JTTHDDC) (81c671a)
+- Archive TRDD-2JTTHDDC as complete (2JTTHDDC) (00765d4)
+- Activation wording claims no undocumented trigger (review rounds 2-4) (66b50c6)
+- Add TRDD-D2ADFIJ2 — refused janitor proposal, kept as record (0cb9166)
+- Track reports/, redacted with the secrets-shield (a42de21)
+
+### Miscellaneous Tasks
+
+- Cover 5 private-file classes in .gitignore (2299093)
+- Pin CPV v5.32.1 in publish.py, ci.yml and release.yml ([#4](https://github.com/Emasoft/ai-maestro-assistant-role-agent/issues/4)) (1798a18)
+- Restore canonical ruff and bandit configs so the CPV v5.32.1 preflight passes (976963e)
+
+### Styling
+
+- Ruff format after the PATH-lookup change (47a02d3)
+
+### Memory
+
+- Record maintenance-pass cadence + pipeline state (TRDD-QU8CIEB2) (706b729)
+- Provenance fixes on the cadence page from adversarial review (TRDD-QU8CIEB2) (ffabe04)
+- Correct dedup rationale + wire LINK LAW cross-link (TRDD-QU8CIEB2) (5fce289)
+- CPV v5.33.0+ ignores .cpv-audit-consent.json ([#4](https://github.com/Emasoft/ai-maestro-assistant-role-agent/issues/4)) (bc22dee)
+- State the consent-file cutoff as v5.33.0, not the v5.21.1 pin ([#4](https://github.com/Emasoft/ai-maestro-assistant-role-agent/issues/4)) (4aea599)
 ## [0.6.0] — 2026-09-29
 
 ### Bug Fixes
@@ -22,6 +51,10 @@ All notable changes to this project will be documented in this file.
 
 - Align persona to Claude Code 2.1.284 (TRDD-QU8CIEB2) (1a0f8bb)
 - Fold canon CPV 5.21.1 pipeline hardening (TRDD-QU8CIEB2) (c68eebc)
+
+### Miscellaneous Tasks
+
+- Bump version to 0.6.0 (25281ce)
 
 ### Memory
 
