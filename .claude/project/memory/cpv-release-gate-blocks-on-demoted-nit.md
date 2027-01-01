@@ -14,14 +14,14 @@ publish-globally: false
 
 
 ^ATOM-PA08-TP4R [desc: "A demoted NIT still exits 4 and blocks the release gate; the consent file works only on CPV before v5.33.0, newer versions ignore it, so report the false positive to CPV and never edit the rule text", keywords: demoted_NIT_blocks_release validator_exit_4_with_zero_critical A2A_AGENT_IMPERSONATION_on_a_rule_table_row cpv-audit-consent.json canonical_rule_text_trips_the_impersonation_detector release_gate_fails_at_CRITICAL=0, type: project, ocd: 2026-08-16, lmd: 2027-01-01]
-
 CPV's canonical release gate fails on ANY validator exit 1-4, so a single DEMOTED NIT blocks a
 tree at `CRITICAL=0 MAJOR=0 MINOR=0`. This repo hits it because the vendored canonical R22 rule
 row DESCRIBES the impersonation it forbids, and `skillaudit`'s `A2A_AGENT_IMPERSONATION`
 detector cannot tell a rule about spoofing from an attempt at it.
 
-The supported fix (CPV **v5.5.0+**, issues #194/#201) is a consent registry at the plugin root,
-`.cpv-audit-consent.json`:
+CPV **v5.33.0 and later ignore** the consent file: report the wrong detection to CPV instead.
+From v5.5.0 to v5.32.1 (issues #194/#201) the supported fix was a consent registry at the plugin
+root, `.cpv-audit-consent.json`:
 
     {"version": 1, "consents": [
       {"file": "<plugin-relative posix path>", "ruleId": "A2A_AGENT_IMPERSONATION",
@@ -47,4 +47,4 @@ Two things that cost time and are easy to get wrong:
 
 ## Notes and lessons learned
 
-[^1]: [id: ATOM-I9I6-OWSY, status: valid, desc: "CPV v5.33.0+ ignores .cpv-audit-consent.json", keywords: "consent_file_ignored cpv-audit-consent.json_no_longer_read CPV_v5.33.0_consent_removed strict_blocks_again_after_CPV_upgrade A2A_AGENT_IMPERSONATION_false_positive CPV_issue_415 cannot_bump_CPV_pin NIT_exit_4_after_pin_bump delete_consent_file_when anti-impersonation_flagged", ocd: 2027-01-01, lmd: 2027-01-01] DO NOT rely on .cpv-audit-consent.json with CPV v5.33.0 or later, BECAUSE CPV stopped reading it by owner decision and every finding it covered blocks --strict again (measured 2027-01-01 with v5.39.8: exit 4, 3 NITs). DO report a wrong detection on Emasoft/claude-plugins-validation (this one is #415), and keep the consent file and the v5.21.1 pin together until a fixed release exists, then bump every pin and delete the file in one change.
+[^1]: [id: ATOM-I9I6-OWSY, status: valid, desc: "CPV v5.33.0+ ignores .cpv-audit-consent.json", keywords: "consent_file_ignored cpv-audit-consent.json_no_longer_read CPV_v5.33.0_consent_removed strict_blocks_again_after_CPV_upgrade A2A_AGENT_IMPERSONATION_false_positive CPV_issue_415 cannot_bump_CPV_pin NIT_exit_4_after_pin_bump delete_consent_file_when anti-impersonation_flagged", ocd: 2027-01-01, lmd: 2027-01-01] DO NOT rely on .cpv-audit-consent.json with CPV v5.33.0 or later, BECAUSE CPV stopped reading it by owner decision and every finding it covered blocks --strict again (measured 2027-01-01 with v5.39.8: exit 4, 3 NITs). DO report a wrong detection on Emasoft/claude-plugins-validation (this one is #415), and keep the consent file and a pin below v5.33.0 (v5.21.1 and v5.32.1 both exit 0 with it, measured 2027-01-01) until a fixed release exists, then bump every pin and delete the file in one change.
