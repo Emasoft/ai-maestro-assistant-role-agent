@@ -1714,9 +1714,7 @@ def stage_secret_scan(root: Path) -> None:
                 pass
         trufflehog_bin = _find_trufflehog()
     if trufflehog_bin is None:
-        cprint(
-            f"  {RED}BLOCKED: trufflehog could not be installed — the release was NOT secret-scanned.{NC}"
-        )
+        cprint(f"  {RED}BLOCKED: trufflehog could not be installed — the release was NOT secret-scanned.{NC}")
         cprint(f"  {RED}This is UNKNOWN, not clean, so the publish is blocked.{NC}")
         cprint(f"  {YELLOW}Install it manually and re-run:  brew install trufflehog{NC}")
         sys.exit(1)
@@ -2745,7 +2743,9 @@ def stage_install_smoke(root: Path, new_ver: str) -> None:
         sys.exit(1)
 
 
-def classify_ci_runs(runs: list[dict[str, Any]], successors: dict[str, bool]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+def classify_ci_runs(
+    runs: list[dict[str, Any]], successors: dict[str, bool]
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Split completed CI runs for one commit into (failed, unknown).
 
     A `success`/`skipped`/`neutral` conclusion is fine and appears in neither
@@ -2904,7 +2904,17 @@ def stage_verify_ci_green(root: Path, timeout_s: int = _CI_VERIFY_DEFAULT_TIMEOU
     while True:
         try:
             listed = subprocess.run(
-                [gh_bin, "run", "list", "--commit", sha, "--limit", "20", "--json", "name,status,conclusion,headBranch"],
+                [
+                    gh_bin,
+                    "run",
+                    "list",
+                    "--commit",
+                    sha,
+                    "--limit",
+                    "20",
+                    "--json",
+                    "name,status,conclusion,headBranch",
+                ],
                 cwd=str(root),
                 capture_output=True,
                 text=True,
@@ -2914,7 +2924,9 @@ def stage_verify_ci_green(root: Path, timeout_s: int = _CI_VERIFY_DEFAULT_TIMEOU
             cprint(f"  {YELLOW}UNVERIFIED — `gh run list` failed ({exc}).{NC}")
             return
         if listed.returncode != 0:
-            cprint(f"  {YELLOW}UNVERIFIED — `gh run list` exited {listed.returncode}: {listed.stderr.strip()[:200]}{NC}")
+            cprint(
+                f"  {YELLOW}UNVERIFIED — `gh run list` exited {listed.returncode}: {listed.stderr.strip()[:200]}{NC}"
+            )
             return
         try:
             runs = json.loads(listed.stdout or "[]")
