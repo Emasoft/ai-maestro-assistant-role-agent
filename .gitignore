@@ -1,7 +1,7 @@
 .DS_Store
 
-# Agent/skill/tool reports — may contain private data (absolute paths, hostnames)
-reports/
+# Raw, partial or private agent output. reports/ IS tracked: final reports only,
+# redacted with the janitor secrets-shield before each commit (this repo is public).
 reports_dev/
 
 # Dev-only working folders

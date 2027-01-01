@@ -11,7 +11,19 @@
       "file": ".claude/project/memory/cpv-release-gate-blocks-on-demoted-nit.md",
       "ruleId": "A2A_AGENT_IMPERSONATION",
       "lineSha256": "b542c946c4545ebfac9720fd6b45b28b5d953f978cb37cc114c00611bc249727",
-      "reason": "The memory note EXPLAINING this detector's false positive trips the detector itself — same class as the consent above, one layer up. Rewording accurate documentation to dodge a regex is the anti-pattern the note itself records, so it is consented, not edited."
+      "reason": "The memory note EXPLAINING this detector's false positive trips the detector itself \u2014 same class as the consent above, one layer up. Rewording accurate documentation to dodge a regex is the anti-pattern the note itself records, so it is consented, not edited."
+    },
+    {
+      "file": "reports/security/20260929_152137+0200-ai-maestro-assistant-role-agent.md",
+      "ruleId": "A2A_AGENT_IMPERSONATION",
+      "lineSha256": "a8b5aff2d4f0993123f6c8812418074024ec4b47089558ef469359b849e5252e",
+      "reason": "A saved scan report quoting this detector's own finding title; describes the rule, impersonates nobody."
+    },
+    {
+      "file": "reports/janitor-memory-subconscious-agent/20261006_154503+0200-atomize-local.md",
+      "ruleId": "AGENT_MEMORY_MOD",
+      "lineSha256": "6c4d9380304d02959193dbc33998748e747ec7932750440f5ed09aedd3ee3817",
+      "reason": "A saved report stating that no memory page was written; past-tense record, not an instruction."
     }
   ]
 }
